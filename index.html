@@ -1,19 +1,163 @@
-button onclick="alert('AI Video Generation will be connected soon!')">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>DF AI Studio</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #080817;
+  color: white;
+}
+
+header {
+  padding: 22px;
+  text-align: center;
+  font-size: 28px;
+  font-weight: bold;
+  color: #a855ff;
+}
+
+.hero {
+  text-align: center;
+  padding: 45px 15px;
+}
+
+.hero h1 {
+  font-size: 34px;
+}
+
+.hero p {
+  color: #aaa;
+}
+
+.box {
+  background: #19192d;
+  margin: 20px;
+  padding: 22px;
+  border-radius: 18px;
+}
+
+textarea {
+  width: 100%;
+  height: 120px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #292941;
+  color: white;
+  border: 1px solid #8844ff;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(90deg,#9b35ff,#287bff);
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.features {
+  padding: 20px;
+  text-align: center;
+}
+
+.feature {
+  background: #19192d;
+  padding: 20px;
+  margin: 12px 0;
+  border-radius: 12px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #888;
+}
+</style>
+</head>
+
+<body>
+
+<header>🚀 DF AI Studio</header>
+
+<section class="hero">
+<h1>Imagine It. Create It.</h1>
+<p>Turn your imagination into amazing AI videos.</p>
+</section>
+
+<div class="box">
+
+<h2>🎬 Text to Video</h2>
+
+<textarea id="prompt"
+placeholder="Describe your video idea..."></textarea>
+
+<button onclick="generateVideo()">
 Generate Video
 </button>
+
+<p id="message"></p>
+
 </div>
 
-<div class="features">
-<h2>Our Features</h2>
-<p>🎬 Text to Video</p>
-<p>🖼️ Image to Video</p>
-<p>📖 AI Story Generator</p>
-<p>🎙️ AI Voice Generator</p>
+<section class="features">
+
+<h2>Our AI Features</h2>
+
+<div class="feature">
+<h3>🎬 Text to Video</h3>
+<p>Create videos from text.</p>
 </div>
+
+<div class="feature">
+<h3>🖼️ Image to Video</h3>
+<p>Animate your pictures.</p>
+</div>
+
+<div class="feature">
+<h3>📖 AI Story Generator</h3>
+<p>Turn stories into videos.</p>
+</div>
+
+<div class="feature">
+<h3>🎙️ AI Voice Generator</h3>
+<p>Create AI voiceovers.</p>
+</div>
+
+</section>
+
+<footer>
+© 2026 DF AI Studio
+<br>
+Imagine It. Create It.
+</footer>
+
+<script>
+function generateVideo() {
+  let prompt = document.getElementById("prompt").value;
+
+  if (prompt.trim() === "") {
+    document.getElementById("message").innerText =
+    "Please describe your video idea.";
+  } else {
+    document.getElementById("message").innerText =
+    "Your idea is ready! AI video service will be connected soon.";
+  }
+}
+</script>
 
 </body>
 </html>
-بہت اچھا! 🔥 اب اصل کام شروع کرتے ہیں۔
-Edit File پر کلک کریں اور نیچے دیا گیا پورا Code کاپی کرکے وہاں Paste کر دیں۔
-یہ DF AI Studio کا پہلا Home Page ہوگا۔
-HTML
