@@ -3,13 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>DF AI Studio</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -19,51 +16,40 @@ body {
 }
 
 header {
-  padding: 20px;
   text-align: center;
-  background: #111126;
-  font-size: 25px;
-  font-weight: bold;
+  padding: 25px 10px;
+  background: #15152d;
 }
+
+header h1 { color: #a78bfa; }
 
 .container {
-  max-width: 800px;
+  max-width: 700px;
   margin: auto;
-  padding: 25px;
-}
-
-h1, h2 {
-  text-align: center;
-}
-
-p {
-  text-align: center;
-  color: #bbb;
-}
-
-.box {
-  background: #15152d;
   padding: 20px;
-  border-radius: 15px;
-  margin: 20px 0;
 }
 
-textarea, input {
-  width: 100%;
-  padding: 13px;
-  margin: 10px 0;
-  border-radius: 8px;
-  border: none;
+.card {
+  background: #17172e;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 14px;
 }
 
 textarea {
-  min-height: 100px;
+  width: 100%;
+  min-height: 120px;
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  font-size: 16px;
 }
 
 button {
   width: 100%;
   padding: 14px;
-  background: #713cff;
+  margin-top: 12px;
+  background: #7c3aed;
   color: white;
   border: none;
   border-radius: 8px;
@@ -71,190 +57,99 @@ button {
   cursor: pointer;
 }
 
-button:hover {
-  background: #5424d6;
-}
-
 button:disabled {
   opacity: 0.6;
 }
 
-#preview {
-  width: 100%;
-  max-height: 300px;
-  object-fit: contain;
+.message {
   margin-top: 15px;
-  display: none;
-}
-
-#backendStatus {
-  text-align: center;
-  color: #7cff9b;
-}
-
-#textMessage,
-#imageMessage {
   overflow-wrap: anywhere;
+  line-height: 1.6;
 }
 
 footer {
   text-align: center;
   padding: 20px;
-  color: #888;
+  color: #aaa;
 }
 </style>
 </head>
 
 <body>
 
-<header>DF AI Studio</header>
+<header>
+  <h1>DF AI Studio</h1>
+  <p>Imagine It. Create It.</p>
+</header>
 
 <div class="container">
 
-<h1>Imagine It. Create It.</h1>
-<p>Your AI Creative Studio</p>
+  <div class="card">
+    <h2>🎬 Text to Video</h2>
+    <p>Write your video idea below.</p>
 
-<div class="box">
+    <textarea id="textPrompt"
+      placeholder="Describe your video idea..."></textarea>
 
-<h2>Text to Video</h2>
+    <button id="estimateButton" onclick="checkCredits()">
+      Check Video Credits
+    </button>
 
-<textarea id="textPrompt"
-placeholder="Describe your video idea..."></textarea>
+    <p id="creditMessage" class="message"></p>
 
-<button id="generateButton"
-onclick="generateVideo()">
-Check Video Credits
-</button>
+    <button id="createButton" onclick="createVideo()" disabled>
+      Create AI Video
+    </button>
 
-<p id="textMessage">
-Check the estimated cost before creating a video.
-</p>
+    <p id="videoMessage" class="message"></p>
+  </div>
 
-</div>
+  <div class="card">
+    <h2>🖼️ Image to Video</h2>
+    <input type="file" id="imageInput" accept="image/*">
+    <img id="preview" style="width:100%;display:none;margin-top:15px;">
+    <p>Image preview is available. AI animation is not connected yet.</p>
+  </div>
 
-<div class="box">
-
-<h2>Image to Video</h2>
-
-<input type="file" id="imageUpload" accept="image/*">
-
-<img id="preview" alt="Image Preview">
-
-<textarea id="imagePrompt"
-placeholder="Describe how your image should move..."></textarea>
-
-<button onclick="generateImageVideo()">
-Generate Video
-</button>
-
-<p id="imageMessage"></p>
-
-</div>
-
-<div class="box">
-
-<h2>Backend Connection</h2>
-
-<button onclick="checkBackend()">
-Check Backend
-</button>
-
-<p id="backendStatus">Not checked yet</p>
-
-</div>
-
-<div class="box">
-
-<h2>Our Features</h2>
-
-<p>Text to Video</p>
-<p>Image to Video</p>
-<p>AI Story Generator</p>
-<p>AI Voice Generator</p>
-
-</div>
+  <div class="card">
+    <h2>✨ Features</h2>
+    <p>• Text to Video</p>
+    <p>• Image to Video (coming soon)</p>
+    <p>• AI Story Generator (coming soon)</p>
+    <p>• AI Voice (coming soon)</p>
+  </div>
 
 </div>
 
 <footer>
-DF AI Studio | Imagine It. Create It.
+  DF AI Studio © 2026
 </footer>
 
 <script>
-
 const backendURL =
 "https://wild-dust-e930.skhansaadi966.workers.dev";
 
-async function checkBackend() {
+let estimatedCredits = null;
 
-  const status =
-  document.getElementById("backendStatus");
-
-  status.innerText = "Checking connection...";
-
-  try {
-
-    const response = await fetch(backendURL);
-    const data = await response.json();
-
-    if (response.ok && data.success) {
-
-      status.innerText =
-      "Backend Connected Successfully!";
-
-    } else {
-
-      status.innerText =
-      "Backend response received.";
-
-    }
-
-  } catch (error) {
-
-    status.innerText =
-    "Connection failed. Please try again.";
-
-  }
-
-}
-
-
-async function generateVideo() {
-
-  const prompt =
-  document.getElementById("textPrompt").value.trim();
-
-  const message =
-  document.getElementById("textMessage");
-
-  const button =
-  document.getElementById("generateButton");
+async function checkCredits() {
+  const message = document.getElementById("creditMessage");
+  const button = document.getElementById("estimateButton");
+  const prompt = document.getElementById("textPrompt").value.trim();
 
   if (!prompt) {
-
-    message.innerText =
-    "Please write your video idea first.";
-
+    message.innerText = "Please write your video idea first.";
     return;
-
   }
 
   button.disabled = true;
-
-  message.innerText =
-  "Checking estimated video credits...";
+  message.innerText = "Checking credits...";
 
   try {
-
     const response = await fetch(
       backendURL + "/estimate-text-video",
       {
         method: "POST",
-
-        headers: {
-          "Content-Type": "application/json"
-        },
-
+        headers: {"Content-Type": "application/json"},
         body: JSON.stringify({})
       }
     );
@@ -262,314 +157,89 @@ async function generateVideo() {
     const data = await response.json();
 
     if (!response.ok) {
-
-      throw new Error(
-        data.message || "Credit estimate failed."
-      );
-
+      throw new Error(data.message || "Credit check failed.");
     }
 
-    if (
-      typeof data.estimated_credits === "number"
-    ) {
+    estimatedCredits = data.estimated_credits;
 
-      message.innerText =
-      "Estimated cost: " +
-      data.estimated_credits +
-      " credits. No video has been created.";
-
-    } else {
-
-      message.innerText =
-      "Could not read credit estimate: " +
-      JSON.stringify(data);
-
+    if (typeof estimatedCredits !== "number") {
+      throw new Error("Could not read estimated credits.");
     }
+
+    message.innerText =
+      "Estimated cost: " + estimatedCredits +
+      " credits. No credits have been used.";
+
+    document.getElementById("createButton").disabled = false;
 
   } catch (error) {
-
-    message.innerText =
-    "Error: " + error.message;
-
-  } finally {
-
-    button.disabled = false;
-
+    estimatedCredits = null;
+    message.innerText = "Error: " + error.message;
+    document.getElementById("createButton").disabled = true;
   }
 
+  button.disabled = false;
 }
 
+async function createVideo() {
+  const prompt = document.getElementById("textPrompt").value.trim();
+  const message = document.getElementById("videoMessage");
+  const button = document.getElementById("createButton");
 
-document.getElementById("imageUpload")
-.addEventListener("change", function(event) {
-
-  const file = event.target.files[0];
-
-  if (file) {
-
-    const preview =
-    document.getElementById("preview");
-
-    preview.src = URL.createObjectURL(file);
-
-    preview.style.display = "block";
-
-    document.getElementById("imageMessage")
-    .innerText = "Image uploaded successfully!";
-
-  }
-
-});
-
-
-function generateImageVideo() {
-
-  const file =
-  document.getElementById("imageUpload").files[0];
-
-  const message =
-  document.getElementById("imageMessage");
-
-  if (!file) {
-
-    message.innerText =
-    "Please upload an image first.";
-
+  if (!prompt || estimatedCredits === null) {
+    message.innerText = "Please check credits first.";
     return;
-
   }
 
-  message.innerText =
-  "Image preview is ready. Image to Video API is not connected yet.";
+  const confirmed = confirm(
+    "Estimated cost: " + estimatedCredits +
+    " credits. Creating this video may use credits. Continue?"
+  );
 
-}
+  if (!confirmed) return;
 
-</script>
-
-</body>
-</html><!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DF AI Studio</title>
-
-<style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #080817;
-  color: white;
-}
-
-header {
-  padding: 20px;
-  text-align: center;
-  background: #111126;
-  font-size: 25px;
-  font-weight: bold;
-}
-
-.container {
-  max-width: 800px;
-  margin: auto;
-  padding: 25px;
-}
-
-h1, h2 {
-  text-align: center;
-}
-
-p {
-  text-align: center;
-  color: #bbb;
-}
-
-.box {
-  background: #15152d;
-  padding: 20px;
-  border-radius: 15px;
-  margin: 20px 0;
-}
-
-textarea, input {
-  width: 100%;
-  padding: 13px;
-  margin: 10px 0;
-  border-radius: 8px;
-  border: none;
-}
-
-textarea {
-  min-height: 100px;
-}
-
-button {
-  width: 100%;
-  padding: 14px;
-  background: #713cff;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #5424d6;
-}
-
-#preview {
-  width: 100%;
-  max-height: 300px;
-  object-fit: contain;
-  margin-top: 15px;
-  display: none;
-}
-
-#backendStatus {
-  text-align: center;
-  color: #7cff9b;
-}
-
-footer {
-  text-align: center;
-  padding: 20px;
-  color: #888;
-}
-</style>
-</head>
-
-<body>
-
-<header>DF AI Studio</header>
-
-<div class="container">
-
-<h1>Imagine It. Create It.</h1>
-<p>Your AI Creative Studio</p>
-
-<div class="box">
-<h2>Text to Video</h2>
-
-<textarea id="textPrompt"
-placeholder="Describe your video idea..."></textarea>
-
-<button onclick="generateVideo()">Generate Video</button>
-
-<p id="textMessage"></p>
-</div>
-
-<div class="box">
-<h2>Image to Video</h2>
-
-<input type="file" id="imageUpload" accept="image/*">
-
-<img id="preview" alt="Image Preview">
-
-<textarea id="imagePrompt"
-placeholder="Describe how your image should move..."></textarea>
-
-<button onclick="generateImageVideo()">Generate Video</button>
-
-<p id="imageMessage"></p>
-</div>
-
-<div class="box">
-<h2>Backend Connection</h2>
-
-<button onclick="checkBackend()">Check Backend</button>
-
-<p id="backendStatus">Not checked yet</p>
-</div>
-
-<div class="box">
-<h2>Our Features</h2>
-<p>Text to Video</p>
-<p>Image to Video</p>
-<p>AI Story Generator</p>
-<p>AI Voice Generator</p>
-</div>
-
-</div>
-
-<footer>
-DF AI Studio | Imagine It. Create It.
-</footer>
-
-<script>
-
-const backendURL =
-"https://wild-dust-e930.skhansaadi966.workers.dev";
-
-async function checkBackend() {
-  const status = document.getElementById("backendStatus");
-
-  status.innerText = "Checking connection...";
+  button.disabled = true;
+  message.innerText = "Sending video request...";
 
   try {
-    const response = await fetch(backendURL);
+    const response = await fetch(
+      backendURL + "/create-text-video",
+      {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          prompt: prompt,
+          confirm: true
+        })
+      }
+    );
+
     const data = await response.json();
 
-    if (data.success) {
-      status.innerText =
-      "Backend Connected! AI video service is not connected yet.";
-    } else {
-      status.innerText = "Backend response received.";
+    if (!response.ok) {
+      throw new Error(data.message || JSON.stringify(data));
     }
 
+    message.innerText =
+      "Video request submitted. Project information: " +
+      JSON.stringify(data);
+
   } catch (error) {
-    status.innerText = "Connection failed. Please try again.";
-  }
-}
-
-function generateVideo() {
-  const prompt = document.getElementById("textPrompt").value;
-
-  if (!prompt.trim()) {
-    document.getElementById("textMessage").innerText =
-    "Please write your video idea first.";
-    return;
+    message.innerText = "Error: " + error.message;
   }
 
-  document.getElementById("textMessage").innerText =
-  "Your idea is ready! AI video service is not connected yet.";
+  button.disabled = false;
 }
 
-document.getElementById("imageUpload").addEventListener(
-"change", function(event) {
-
-  const file = event.target.files[0];
+document.getElementById("imageInput").addEventListener("change", function() {
+  const file = this.files[0];
 
   if (file) {
     const preview = document.getElementById("preview");
-
     preview.src = URL.createObjectURL(file);
     preview.style.display = "block";
-
-    document.getElementById("imageMessage").innerText =
-    "Image uploaded successfully!";
   }
-
 });
-
-function generateImageVideo() {
-  const file = document.getElementById("imageUpload").files[0];
-
-  if (!file) {
-    document.getElementById("imageMessage").innerText =
-    "Please upload an image first.";
-    return;
-  }
-
-  document.getElementById("imageMessage").innerText =
-  "Image is ready! AI video service is not connected yet.";
-}
-
 </script>
 
 </body>
