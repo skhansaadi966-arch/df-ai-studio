@@ -342,6 +342,11 @@ document.getElementById("imageInput")
     preview.style.display = "block";
   }
 });
+  setInterval(() => {
+  if (currentProjectId) {
+    checkStatus();
+  }
+}, 10000);
 </script>
 
 </body>
