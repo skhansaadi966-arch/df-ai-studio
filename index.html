@@ -58,13 +58,23 @@ button {
 }
 
 button:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
 }
 
 .message {
   margin-top: 15px;
-  overflow-wrap: anywhere;
   line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: #a78bfa;
+}
+
+video {
+  width: 100%;
+  margin-top: 15px;
+  border-radius: 10px;
 }
 
 footer {
@@ -84,40 +94,59 @@ footer {
 
 <div class="container">
 
-  <div class="card">
-    <h2>🎬 Text to Video</h2>
-    <p>Write your video idea below.</p>
+<div class="card">
+  <h2>🎬 Text to Video</h2>
 
-    <textarea id="textPrompt"
-      placeholder="Describe your video idea..."></textarea>
+  <textarea id="textPrompt"
+    placeholder="Describe your video idea..."></textarea>
 
-    <button id="estimateButton" onclick="checkCredits()">
-      Check Video Credits
-    </button>
+  <button id="estimateButton" onclick="checkCredits()">
+    Check Video Credits
+  </button>
 
-    <p id="creditMessage" class="message"></p>
+  <p id="creditMessage" class="message"></p>
 
-    <button id="createButton" onclick="createVideo()" disabled>
-      Create AI Video
-    </button>
+  <button id="createButton"
+    onclick="createVideo()" disabled>
+    Create AI Video
+  </button>
 
-    <p id="videoMessage" class="message"></p>
+  <p id="videoMessage" class="message"></p>
+
+  <button id="statusButton"
+    onclick="checkStatus()" hidden>
+    Check Video Status
+  </button>
+
+  <p id="statusMessage" class="message"></p>
+
+  <div id="resultArea" hidden>
+    <video id="videoPreview" controls></video>
+    <a id="downloadButton"
+       href="#"
+       target="_blank"
+       rel="noopener"
+       hidden>
+       📥 Download Video
+    </a>
   </div>
+</div>
 
-  <div class="card">
-    <h2>🖼️ Image to Video</h2>
-    <input type="file" id="imageInput" accept="image/*">
-    <img id="preview" style="width:100%;display:none;margin-top:15px;">
-    <p>Image preview is available. AI animation is not connected yet.</p>
-  </div>
+<div class="card">
+  <h2>🖼️ Image to Video</h2>
+  <input type="file" id="imageInput" accept="image/*">
+  <img id="preview"
+       style="width:100%;display:none;margin-top:15px;">
+  <p>AI animation coming soon.</p>
+</div>
 
-  <div class="card">
-    <h2>✨ Features</h2>
-    <p>• Text to Video</p>
-    <p>• Image to Video (coming soon)</p>
-    <p>• AI Story Generator (coming soon)</p>
-    <p>• AI Voice (coming soon)</p>
-  </div>
+<div class="card">
+  <h2>✨ Features</h2>
+  <p>• Text to Video</p>
+  <p>• Image to Video (Coming Soon)</p>
+  <p>• AI Story Generator (Coming Soon)</p>
+  <p>• AI Voice (Coming Soon)</p>
+</div>
 
 </div>
 
@@ -130,11 +159,12 @@ const backendURL =
 "https://wild-dust-e930.skhansaadi966.workers.dev";
 
 let estimatedCredits = null;
+let currentProjectId = null;
 
 async function checkCredits() {
+  const prompt = document.getElementById("textPrompt").value.trim();
   const message = document.getElementById("creditMessage");
   const button = document.getElementById("estimateButton");
-  const prompt = document.getElementById("textPrompt").value.trim();
 
   if (!prompt) {
     message.innerText = "Please write your video idea first.";
@@ -160,15 +190,15 @@ async function checkCredits() {
       throw new Error(data.message || "Credit check failed.");
     }
 
-    estimatedCredits = data.estimated_credits;
+    estimatedCredits = Number(data.estimated_credits);
 
-    if (typeof estimatedCredits !== "number") {
-      throw new Error("Could not read estimated credits.");
+    if (!Number.isFinite(estimatedCredits)) {
+      throw new Error("Credit estimate not available.");
     }
 
     message.innerText =
       "Estimated cost: " + estimatedCredits +
-      " credits. No credits have been used.";
+      " credits. No credits used yet.";
 
     document.getElementById("createButton").disabled = false;
 
@@ -187,19 +217,19 @@ async function createVideo() {
   const button = document.getElementById("createButton");
 
   if (!prompt || estimatedCredits === null) {
-    message.innerText = "Please check credits first.";
+    message.innerText = "Check credits first.";
     return;
   }
 
   const confirmed = confirm(
     "Estimated cost: " + estimatedCredits +
-    " credits. Creating this video may use credits. Continue?"
+    " credits. This request may spend credits. Continue?"
   );
 
   if (!confirmed) return;
 
   button.disabled = true;
-  message.innerText = "Sending video request...";
+  message.innerText = "Submitting video request...";
 
   try {
     const response = await fetch(
@@ -220,9 +250,18 @@ async function createVideo() {
       throw new Error(data.message || JSON.stringify(data));
     }
 
+    if (!data.id) {
+      throw new Error("Project ID was not returned.");
+    }
+
+    currentProjectId = data.id;
+
     message.innerText =
-      "Video request submitted. Project information: " +
-      JSON.stringify(data);
+      "Video request submitted. Project ID: " + currentProjectId;
+
+    document.getElementById("statusButton").hidden = false;
+    document.getElementById("statusMessage").innerText =
+      "Press Check Video Status to check progress.";
 
   } catch (error) {
     message.innerText = "Error: " + error.message;
@@ -231,7 +270,70 @@ async function createVideo() {
   button.disabled = false;
 }
 
-document.getElementById("imageInput").addEventListener("change", function() {
+async function checkStatus() {
+  const message = document.getElementById("statusMessage");
+  const button = document.getElementById("statusButton");
+
+  if (!currentProjectId) {
+    message.innerText = "No video project found.";
+    return;
+  }
+
+  button.disabled = true;
+  message.innerText = "Checking video status...";
+
+  try {
+    const response = await fetch(
+      backendURL + "/video-status/" +
+      encodeURIComponent(currentProjectId)
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Status check failed.");
+    }
+
+    message.innerText =
+      "Video Status: " + (data.status || "Unknown");
+
+    if (data.status === "complete") {
+      const download = data.downloads &&
+        data.downloads[0] &&
+        data.downloads[0].url;
+
+      if (download && download.startsWith("https://")) {
+        const video = document.getElementById("videoPreview");
+        const link = document.getElementById("downloadButton");
+
+        video.src = download;
+        link.href = download;
+
+        document.getElementById("resultArea").hidden = false;
+        link.hidden = false;
+
+        message.innerText = "Your video is ready!";
+      } else {
+        message.innerText =
+          "Video complete, but download link is not available yet.";
+      }
+    }
+
+    if (data.status === "error" || data.status === "canceled") {
+      message.innerText =
+        "Video status: " + data.status +
+        ". Please check the project details.";
+    }
+
+  } catch (error) {
+    message.innerText = "Error: " + error.message;
+  }
+
+  button.disabled = false;
+}
+
+document.getElementById("imageInput")
+.addEventListener("change", function() {
   const file = this.files[0];
 
   if (file) {
