@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>DF AI Studio</title>
 
 <style>
@@ -19,71 +18,78 @@ body {
 }
 
 header {
-  padding: 22px;
+  padding: 20px;
   text-align: center;
-  font-size: 28px;
+  background: #111126;
+  font-size: 25px;
   font-weight: bold;
-  color: #a855ff;
 }
 
-.hero {
+.container {
+  max-width: 800px;
+  margin: auto;
+  padding: 25px;
+}
+
+h1, h2 {
   text-align: center;
-  padding: 45px 15px;
 }
 
-.hero h1 {
-  font-size: 34px;
-}
-
-.hero p {
-  color: #aaa;
+p {
+  text-align: center;
+  color: #bbb;
 }
 
 .box {
-  background: #19192d;
-  margin: 20px;
-  padding: 22px;
-  border-radius: 18px;
+  background: #15152d;
+  padding: 20px;
+  border-radius: 15px;
+  margin: 20px 0;
+}
+
+textarea, input {
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+  border-radius: 8px;
+  border: none;
 }
 
 textarea {
-  width: 100%;
-  height: 120px;
-  padding: 12px;
-  border-radius: 10px;
-  background: #292941;
-  color: white;
-  border: 1px solid #8844ff;
-  font-size: 16px;
+  min-height: 100px;
 }
 
 button {
   width: 100%;
-  padding: 15px;
-  margin-top: 15px;
-  border: none;
-  border-radius: 10px;
-  background: linear-gradient(90deg,#9b35ff,#287bff);
+  padding: 14px;
+  background: #713cff;
   color: white;
-  font-size: 17px;
-  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
 }
 
-.features {
-  padding: 20px;
+button:hover {
+  background: #5424d6;
+}
+
+#preview {
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  margin-top: 15px;
+  display: none;
+}
+
+#backendStatus {
   text-align: center;
-}
-
-.feature {
-  background: #19192d;
-  padding: 20px;
-  margin: 12px 0;
-  border-radius: 12px;
+  color: #7cff9b;
 }
 
 footer {
   text-align: center;
-  padding: 25px;
+  padding: 20px;
   color: #888;
 }
 </style>
@@ -91,165 +97,131 @@ footer {
 
 <body>
 
-<header>🚀 DF AI Studio</header>
+<header>DF AI Studio</header>
 
-<section class="hero">
+<div class="container">
+
 <h1>Imagine It. Create It.</h1>
-<p>Turn your imagination into amazing AI videos.</p>
-</section>
+<p>Your AI Creative Studio</p>
 
 <div class="box">
+<h2>Text to Video</h2>
 
-<h2>🎬 Text to Video</h2>
-
-<textarea id="prompt"
+<textarea id="textPrompt"
 placeholder="Describe your video idea..."></textarea>
 
-<button onclick="generateVideo()">
-Generate Video
-</button>
+<button onclick="generateVideo()">Generate Video</button>
 
-<p id="message"></p>
-
+<p id="textMessage"></p>
 </div>
 
-<section class="features">
+<div class="box">
+<h2>Image to Video</h2>
 
-<h2>Our AI Features</h2>
+<input type="file" id="imageUpload" accept="image/*">
 
-<div class="feature">
-<h3>🎬 Text to Video</h3>
-<p>Create videos from text.</p>
+<img id="preview" alt="Image Preview">
+
+<textarea id="imagePrompt"
+placeholder="Describe how your image should move..."></textarea>
+
+<button onclick="generateImageVideo()">Generate Video</button>
+
+<p id="imageMessage"></p>
 </div>
 
-<div class="feature">
-<h3>🖼️ Image to Video</h3>
-<p>Animate your pictures.</p>
+<div class="box">
+<h2>Backend Connection</h2>
+
+<button onclick="checkBackend()">Check Backend</button>
+
+<p id="backendStatus">Not checked yet</p>
 </div>
 
-<div class="feature">
-<h3>📖 AI Story Generator</h3>
-<p>Turn stories into videos.</p>
+<div class="box">
+<h2>Our Features</h2>
+<p>Text to Video</p>
+<p>Image to Video</p>
+<p>AI Story Generator</p>
+<p>AI Voice Generator</p>
 </div>
 
-<div class="feature">
-<h3>🎙️ AI Voice Generator</h3>
-<p>Create AI voiceovers.</p>
 </div>
-
-</section>
 
 <footer>
-© 2026 DF AI Studio
-<br>
-Imagine It. Create It.
+DF AI Studio | Imagine It. Create It.
 </footer>
 
 <script>
-function generateVideo() {
-  let prompt = document.getElementById("prompt").value;
 
-  if (prompt.trim() === "") {
-    document.getElementById("message").innerText =
-    "Please describe your video idea.";
-  } else {
-    document.getElementById("message").innerText =
-    "Your idea is ready! AI video service will be connected soon.";
+const backendURL =
+"https://wild-dust-e930.skhansaadi966.workers.dev";
+
+async function checkBackend() {
+  const status = document.getElementById("backendStatus");
+
+  status.innerText = "Checking connection...";
+
+  try {
+    const response = await fetch(backendURL);
+    const data = await response.json();
+
+    if (data.success) {
+      status.innerText =
+      "Backend Connected! AI video service is not connected yet.";
+    } else {
+      status.innerText = "Backend response received.";
+    }
+
+  } catch (error) {
+    status.innerText = "Connection failed. Please try again.";
   }
 }
-</script>
 
-</body>
-</html>
-<section style="
-background:#19192f;
-padding:30px;
-margin:30px 15px;
-border-radius:25px;
-color:white;
-text-align:center;
-">
+function generateVideo() {
+  const prompt = document.getElementById("textPrompt").value;
 
-<h1>🖼️ Image to Video</h1>
+  if (!prompt.trim()) {
+    document.getElementById("textMessage").innerText =
+    "Please write your video idea first.";
+    return;
+  }
 
-<p>Upload your picture and create a video.</p>
+  document.getElementById("textMessage").innerText =
+  "Your idea is ready! AI video service is not connected yet.";
+}
 
-<input
-type="file"
-id="imageUpload"
-accept="image/*"
-style="margin:20px;color:white;"
->
+document.getElementById("imageUpload").addEventListener(
+"change", function(event) {
 
-<br><br>
+  const file = event.target.files[0];
 
-<img
-id="imagePreview"
-style="
-max-width:100%;
-max-height:300px;
-border-radius:15px;
-display:none;
-">
+  if (file) {
+    const preview = document.getElementById("preview");
 
-<br><br>
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
 
-<textarea
-id="imagePrompt"
-placeholder="Describe how you want your image to move..."
-style="
-width:95%;
-height:100px;
-padding:12px;
-border-radius:12px;
-"
-></textarea>
+    document.getElementById("imageMessage").innerText =
+    "Image uploaded successfully!";
+  }
 
-<br><br>
-
-<button
-onclick="generateImageVideo()"
-style="
-padding:15px 35px;
-border:0;
-border-radius:12px;
-background:linear-gradient(90deg,#a020f0,#2878ff);
-color:white;
-font-size:18px;
-">
-Generate Video
-</button>
-
-<p id="videoMessage"></p>
-
-</section>
-
-<script>
-const imageUpload = document.getElementById("imageUpload");
-
-imageUpload.addEventListener("change", function() {
-    const file = this.files[0];
-
-    if (file) {
-        document.getElementById("imagePreview").src =
-        URL.createObjectURL(file);
-
-        document.getElementById("imagePreview").style.display =
-        "block";
-    }
 });
 
 function generateImageVideo() {
-    const file = imageUpload.files[0];
+  const file = document.getElementById("imageUpload").files[0];
 
-    if (!file) {
-        alert("Please upload an image first!");
-        return;
-    }
+  if (!file) {
+    document.getElementById("imageMessage").innerText =
+    "Please upload an image first.";
+    return;
+  }
 
-    document.getElementById("videoMessage").innerText =
-    "Image uploaded successfully! AI video service will be connected soon.";
+  document.getElementById("imageMessage").innerText =
+  "Image is ready! AI video service is not connected yet.";
 }
+
 </script>
+
 </body>
 </html>
