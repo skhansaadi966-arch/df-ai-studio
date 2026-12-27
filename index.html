@@ -161,3 +161,93 @@ function generateVideo() {
 
 </body>
 </html>
+<section style="
+background:#19192f;
+padding:30px;
+margin:30px 15px;
+border-radius:25px;
+color:white;
+text-align:center;
+">
+
+<h1>🖼️ Image to Video</h1>
+
+<p>Upload your picture and create a video.</p>
+
+<input
+type="file"
+id="imageUpload"
+accept="image/*"
+style="margin:20px;color:white;"
+>
+
+<br><br>
+
+<img
+id="imagePreview"
+style="
+max-width:100%;
+max-height:300px;
+border-radius:15px;
+display:none;
+">
+
+<br><br>
+
+<textarea
+id="imagePrompt"
+placeholder="Describe how you want your image to move..."
+style="
+width:95%;
+height:100px;
+padding:12px;
+border-radius:12px;
+"
+></textarea>
+
+<br><br>
+
+<button
+onclick="generateImageVideo()"
+style="
+padding:15px 35px;
+border:0;
+border-radius:12px;
+background:linear-gradient(90deg,#a020f0,#2878ff);
+color:white;
+font-size:18px;
+">
+Generate Video
+</button>
+
+<p id="videoMessage"></p>
+
+</section>
+
+<script>
+const imageUpload = document.getElementById("imageUpload");
+
+imageUpload.addEventListener("change", function() {
+    const file = this.files[0];
+
+    if (file) {
+        document.getElementById("imagePreview").src =
+        URL.createObjectURL(file);
+
+        document.getElementById("imagePreview").style.display =
+        "block";
+    }
+});
+
+function generateImageVideo() {
+    const file = imageUpload.files[0];
+
+    if (!file) {
+        alert("Please upload an image first!");
+        return;
+    }
+
+    document.getElementById("videoMessage").innerText =
+    "Image uploaded successfully! AI video service will be connected soon.";
+}
+</script>
