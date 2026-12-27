@@ -298,9 +298,11 @@ async function checkStatus() {
       "Video Status: " + (data.status || "Unknown");
 
     if (data.status === "complete") {
-      const download = data.downloads &&
-        data.downloads[0] &&
-        data.downloads[0].url;
+      const item = data.downloads?.[0];
+
+const download = typeof item === "string"
+  ? item
+  : item?.url || item?.download_url;
 
       if (download && download.startsWith("https://")) {
         const video = document.getElementById("videoPreview");
